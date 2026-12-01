@@ -1,0 +1,32 @@
+[
+  {
+    "id": "zip_leading_zero",
+    "description": "Search converts the zip code to a number, so 07030 becomes 7030 and the restaurant disappears.",
+    "realWorldRisk": "Guests in zip codes that start with zero cannot find the restaurant."
+  },
+  {
+    "id": "patch_wipes_preferences",
+    "description": "PATCH behaves like PUT and resets every preference that was not sent.",
+    "realWorldRisk": "A host changes the party size and the guest's high chair request is silently lost."
+  },
+  {
+    "id": "party_size_off_by_one",
+    "description": "Validation allows a party of 21 (the limit is 20).",
+    "realWorldRisk": "Bad data reaches the database and causes a server error instead of a clear message."
+  },
+  {
+    "id": "guest_can_cancel",
+    "description": "The DELETE endpoint accepts a guest token instead of requiring a host.",
+    "realWorldRisk": "Any logged-in guest can cancel other people's places in line."
+  },
+  {
+    "id": "wait_counts_cancelled",
+    "description": "Queue position and wait time still count cancelled parties.",
+    "realWorldRisk": "Guests see longer waits than reality and may walk away."
+  },
+  {
+    "id": "apostrophe_dropped_on_host_list",
+    "description": "The host list strips apostrophes from last names (O'Brien becomes OBrien).",
+    "realWorldRisk": "Hosts call out the wrong name and cannot match guests to the list."
+  }
+]

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join the Waitlist | Sunrise Cafe</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Sunrise Cafe</a>
+    <nav aria-label="Main"><a href="/host.html">Host login</a></nav>
+  </header>
+
+  <main>
+    <h1>Join the waitlist</h1>
+
+    <section aria-labelledby="search-heading" class="card">
+      <h2 id="search-heading">Find a restaurant</h2>
+      <form id="search-form" class="inline-form" novalidate>
+        <label for="zip">Zip code</label>
+        <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="e.g. 07030">
+        <button type="submit">Search</button>
+      </form>
+      <p id="search-error" class="error" role="alert" hidden></p>
+      <ul id="results" class="results" aria-label="Restaurants"></ul>
+    </section>
+
+    <section id="join-section" aria-labelledby="join-heading" class="card" hidden>
+      <h2 id="join-heading">Your details</h2>
+      <p id="selected-restaurant"></p>
+      <form id="join-form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="firstName">First name</label>
+            <input id="firstName" name="firstName" autocomplete="given-name" required>
+          </div>
+          <div class="field">
+            <label for="lastName">Last name</label>
+            <input id="lastName" name="lastName" autocomplete="family-name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="10 digits" required>
+          </div>
+          <div class="field">
+            <label for="partySize">Party size</label>
+            <input id="partySize" name="partySize" type="number" min="1" max="20" value="2" required>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Seating preference</legend>
+          <label><input type="radio" name="seating" value="no_preference" checked> No preference</label>
+          <label><input type="radio" name="seating" value="indoor"> Indoor</label>
+          <label><input type="radio" name="seating" value="outdoor"> Outdoor</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Accessibility and extras</legend>
+          <label><input type="checkbox" name="wheelchair"> Wheelchair accessible table</label>
+          <label><input type="checkbox" name="highChair"> High chair</label>
+        </fieldset>
+
+        <div class="field">
+          <label for="notes">Special requests (optional)</label>
+          <textarea id="notes" name="notes" maxlength="250" rows="2"></textarea>
+        </div>
+
+        <ul id="form-errors" class="error" role="alert" hidden></ul>
+        <button type="submit" id="join-button">Join waitlist</button>
+      </form>
+    </section>
+
+    <div id="confirmation" class="banner" role="status" hidden></div>
+  </main>
+
+  <script src="/guest.js"></script>
+</body>
+</html>

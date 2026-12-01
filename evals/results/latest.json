@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-11-30T16:09:59.369Z",
+  "baselineTests": 62,
+  "detectionRate": 100,
+  "results": [
+    {
+      "id": "zip_leading_zero",
+      "description": "Search converts the zip code to a number, so 07030 becomes 7030 and the restaurant disappears.",
+      "realWorldRisk": "Guests in zip codes that start with zero cannot find the restaurant.",
+      "caught": true,
+      "failingTests": [
+        "Restaurant search by zip code > a zip code that starts with zero still finds the restaurant [api]",
+        "Accessibility (WCAG 2.1 AA) > logged in > host dashboard has no violations [chromium]",
+        "Edge cases real guests hit > searching a zip code that starts with zero finds the restaurant [chromium]",
+        "Edge cases real guests hit > a name with an apostrophe shows correctly for the host [chromium]",
+        "Host Dashboard > host sees a new party with its preferences [chromium]",
+        "Host Dashboard > host can cancel a party, and it leaves the waitlist [chromium]",
+        "Guest and host at the same time > a party a guest submits shows up for the host [chromium]"
+      ]
+    },
+    {
+      "id": "patch_wipes_preferences",
+      "description": "PATCH behaves like PUT and resets every preference that was not sent.",
+      "realWorldRisk": "A host changes the party size and the guest's high chair request is silently lost.",
+      "caught": true,
+      "failingTests": [
+        "Parties API > PATCH updates only the fields that were sent [api]",
+        "Data stored in the database > a host update changes only the intended columns [api]"
+      ]
+    },
+    {
+      "id": "party_size_off_by_one",
+      "description": "Validation allows a party of 21 (the limit is 20).",
+      "realWorldRisk": "Bad data reaches the database and causes a server error instead of a clear message.",
+      "caught": true,
+      "failingTests": [
+        "Boundary values when joining the waitlist > party size 21 is rejected [api]",
+        "Boundary values when joining the waitlist > PATCH applies the same party size limit as create [api]"
+      ]
+    },
+    {
+      "id": "guest_can_cancel",
+      "description": "The DELETE endpoint accepts a guest token instead of requiring a host.",
+      "realWorldRisk": "Any logged-in guest can cancel other people's places in line.",
+      "caught": true,
+      "failingTests": [
+        "Authentication and permissions > a guest token cannot cancel someone else's party (403) [api]"
+      ]
+    },
+    {
+      "id": "wait_counts_cancelled",
+      "description": "Queue position and wait time still count cancelled parties.",
+      "realWorldRisk": "Guests see longer waits than reality and may walk away.",
+      "caught": true,
+      "failingTests": [
+        "Parties API > cancelling a party moves the guests behind it up the line [api]"
+      ]
+    },
+    {
+      "id": "apostrophe_dropped_on_host_list",
+      "description": "The host list strips apostrophes from last names (O'Brien becomes OBrien).",
+      "realWorldRisk": "Hosts call out the wrong name and cannot match guests to the list.",
+      "caught": true,
+      "failingTests": [
+        "Edge cases real guests hit > a name with an apostrophe shows correctly for the host [chromium]"
+      ]
+    }
+  ]
+}

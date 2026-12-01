@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test:*)",
+      "Bash(npm run test:*)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run eval:defects)",
+      "Bash(npx playwright test:*)",
+      "Bash(npx playwright show-report:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git commit:*)",
+      "Bash(git merge:*)",
+      "Bash(rm -rf:*)",
+      "Bash(psql:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./playwright/.auth/**)",
+      "Edit(./.github/workflows/**)",
+      "Edit(./evals/seeded-defects.json)"
+    ]
+  }
+}

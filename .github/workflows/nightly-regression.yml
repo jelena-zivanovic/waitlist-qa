@@ -1,0 +1,107 @@
+name: Nightly Regression
+
+# The full suite on Chromium, Firefox and WebKit, split across machines (sharding),
+# plus the seeded-defect eval that measures how many known bugs the suite catches.
+on:
+  schedule:
+    - cron: "17 6 * * *" # every night, 06:17 UTC
+  workflow_dispatch:
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: waitlist
+          POSTGRES_PASSWORD: waitlist
+          POSTGRES_DB: waitlist
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U waitlist"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+
+    env:
+      DATABASE_URL: postgres://waitlist:waitlist@localhost:5432/waitlist
+      CROSS_BROWSER: "1"
+      BLOB_REPORT: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run shard ${{ matrix.shard }} of 2
+        run: npx playwright test --shard=${{ matrix.shard }}/2
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 3
+
+  merge-reports:
+    if: ${{ !cancelled() }}
+    needs: regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+      - name: Merge into one HTML report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regression-report
+          path: playwright-report/
+          retention-days: 14
+
+  defect-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: waitlist
+          POSTGRES_PASSWORD: waitlist
+          POSTGRES_DB: waitlist
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U waitlist"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://waitlist:waitlist@localhost:5432/waitlist
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run the seeded-defect eval
+        run: npm run eval:defects
+      - name: Add results to the job summary
+        if: ${{ !cancelled() }}
+        run: cat evals/results/latest.md >> "$GITHUB_STEP_SUMMARY"

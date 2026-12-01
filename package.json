@@ -1,0 +1,32 @@
+{
+  "name": "waitlist-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A restaurant waitlist demo app with a Playwright + TypeScript test framework covering UI, API, database, accessibility and AI-assisted QA.",
+  "scripts": {
+    "start": "node app/server.js",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "eval:defects": "node evals/run-defect-eval.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}

@@ -1,0 +1,62 @@
+name: PR Smoke Tests
+
+# Fast feedback on every pull request: only the tests tagged @smoke.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: waitlist
+          POSTGRES_PASSWORD: waitlist
+          POSTGRES_DB: waitlist
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U waitlist"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+
+    env:
+      DATABASE_URL: postgres://waitlist:waitlist@localhost:5432/waitlist
+      HOST_USERNAME: ${{ secrets.HOST_USERNAME || 'host' }}
+      HOST_PASSWORD: ${{ secrets.HOST_PASSWORD || 'host-password' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run smoke tests
+        run: npx playwright test --grep @smoke
+
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: playwright-report/
+          retention-days: 14

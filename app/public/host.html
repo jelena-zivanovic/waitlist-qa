@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host Dashboard | Sunrise Cafe</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Sunrise Cafe</a>
+    <nav aria-label="Main"><a href="/">Guest waitlist</a></nav>
+  </header>
+
+  <main>
+    <section id="login-section" class="card" aria-labelledby="login-heading">
+      <h1 id="login-heading">Host login</h1>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password">
+        </div>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button type="submit">Log in</button>
+      </form>
+    </section>
+
+    <section id="dashboard" aria-labelledby="dashboard-heading" hidden>
+      <div class="toolbar">
+        <h1 id="dashboard-heading">Host Dashboard</h1>
+        <div class="inline-form">
+          <label for="restaurant">Restaurant</label>
+          <select id="restaurant"></select>
+          <button type="button" id="refresh">Refresh</button>
+          <button type="button" id="logout" class="secondary">Log out</button>
+        </div>
+      </div>
+      <p id="empty" class="muted" hidden>No parties are waiting.</p>
+      <div class="table-wrap">
+        <table id="parties" aria-label="Waiting parties">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Guest</th>
+              <th scope="col">Party size</th>
+              <th scope="col">Seating</th>
+              <th scope="col">Needs</th>
+              <th scope="col">Wait</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/host.js"></script>
+</body>
+</html>
